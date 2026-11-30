@@ -1,6 +1,10 @@
 
 #include "MyButton.h"
 #include "ButtonInteractableInterface.h"
+#include "MySwitchCamera.h"
+
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
 
 AMyButton::AMyButton()
 {
@@ -33,6 +37,7 @@ void AMyButton::BeginPlay()
 	);
 }
 
+
 void AMyButton::OnOverlapBegin(
 	UPrimitiveComponent* OverlappedComponent,
 	AActor* OtherActor,
@@ -46,22 +51,42 @@ void AMyButton::OnOverlapBegin(
 		return;
 	}
 
-	// ボタンが押されたことを通知
 	OnButtonPressed.Broadcast();
+
+	APlayerController* PlayerController =
+		UGameplayStatics::GetPlayerController(this, 0);
 
 	for (AActor* TargetActor : TargetActors)
 	{
-		if (IsValid(TargetActor) &&
-			TargetActor->GetClass()->ImplementsInterface(
-				UButtonInteractableInterface::StaticClass()))
+		if (!IsValid(TargetActor))
+		{
+			continue;
+		}
+
+		if (TargetActor->GetClass()->ImplementsInterface(
+			UButtonInteractableInterface::StaticClass()))
 		{
 			IButtonInteractableInterface::Execute_OnButtonActivated(TargetActor);
 
-			UE_LOG(LogTemp, Warning, TEXT("Target Actor Activated: %s"),
+			UE_LOG(LogTemp, Warning,
+				TEXT("Target Actor Activated: %s"),
 				*TargetActor->GetName());
+
+			if (IsValid(SwitchCamera) &&
+				PlayerController != nullptr &&
+				!bHasPlayedCameraSequence)
+			{
+				SwitchCamera->StartCameraSequence(
+					TargetActor,
+					PlayerController
+				);
+
+				bHasPlayedCameraSequence = true;
+			}
 		}
 	}
 }
+
 
 void AMyButton::Tick(float DeltaTime)
 {

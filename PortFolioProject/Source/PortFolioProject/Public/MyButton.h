@@ -9,7 +9,10 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnButtonPressed);
 
+class AMySwitchCamera;
+
 UCLASS()
+
 class PORTFOLIOPROJECT_API AMyButton : public AActor
 {
 	GENERATED_BODY()
@@ -47,4 +50,8 @@ public:
 
 	UPROPERTY(EditInstanceOnly, Category = "Button")
 	TArray<TObjectPtr<AActor>> TargetActors;
+	UPROPERTY(EditInstanceOnly, Category = "Button")
+	AMySwitchCamera* SwitchCamera;
+
+	bool bHasPlayedCameraSequence = false;
 };
