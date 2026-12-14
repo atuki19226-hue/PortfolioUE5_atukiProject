@@ -5,6 +5,7 @@
 
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerController.h"
+#include "MyButtonManager.h"
 
 AMyButton::AMyButton()
 {
@@ -46,10 +47,19 @@ void AMyButton::OnOverlapBegin(
 	bool bFromSweep,
 	const FHitResult& SweepResult)
 {
-	if (OtherActor == nullptr || OtherActor == this)
+	if (OtherActor == nullptr || OtherActor == this || bIsActivated)
 	{
 		return;
 	}
+
+	bIsActivated = true;
+
+	if (IsValid(ButtonManager))
+	{
+		ButtonManager->CheckSwitches();
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("Button Activated:%s"), *GetName());
 
 	OnButtonPressed.Broadcast();
 
@@ -92,3 +102,9 @@ void AMyButton::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 }
+
+bool AMyButton::IsActivated() const
+{
+	return bIsActivated;
+}
+

@@ -9,6 +9,8 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnButtonPressed);
 
+class AMyButtonManager;
+
 class AMySwitchCamera;
 
 UCLASS()
@@ -50,8 +52,17 @@ public:
 
 	UPROPERTY(EditInstanceOnly, Category = "Button")
 	TArray<TObjectPtr<AActor>> TargetActors;
+
 	UPROPERTY(EditInstanceOnly, Category = "Button")
 	AMySwitchCamera* SwitchCamera;
 
+	UPROPERTY(EditInstanceOnly, Category = "Button")
+	AMyButtonManager* ButtonManager;
+
 	bool bHasPlayedCameraSequence = false;
+
+	bool bIsActivated = false;
+
+	bool IsActivated() const;
+
 };
